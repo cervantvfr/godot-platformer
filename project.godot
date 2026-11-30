@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Godot Platformer"
-run/main_scene="uid://dyrot2so7f437"
+run/main_scene="uid://b4c4p10jfvqjr"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Events="*uid://uh68k6k2b1ap"
+LevelTransition="*uid://j2h8a0oked61"
 
 [display]
 
