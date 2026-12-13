@@ -76,11 +76,18 @@ one world template, and a fade when you finish the first and move to the second.
 
 | Action      | Key                                    |
 | ----------- | -------------------------------------- |
-| Move left   | Left arrow                             |
-| Move right  | Right arrow                            |
-| Jump        | Space or Enter                         |
+| Move left   | A                                      |
+| Move right  | D                                      |
+| Jump        | Space                                  |
 | Double jump | Jump again while in the air            |
 | Wall jump   | Jump while touching a wall in the air  |
+
+The player reads three custom input actions, `move_left`, `move_right`, and
+`jump`, defined under **Project → Project Settings → Input Map**. They are
+bound by physical key position, so on a non-QWERTY layout use the keys in the
+A and D positions. Arrow keys and Enter no longer control the player, and
+there are no gamepad bindings yet. To rebind a control, add or change events
+on those actions in the Input Map; `player.gd` doesn't need to change.
 
 ## Tuning movement
 
@@ -148,7 +155,7 @@ Layer names are set in `project.godot`:
 
 | File                              | Purpose                                                    |
 | --------------------------------- | ---------------------------------------------------------- |
-| `project.godot`                   | Project settings: main scene (`level_one.tscn`), resolution, renderer, physics layer names, `Events` and `LevelTransition` autoloads |
+| `project.godot`                   | Project settings: main scene (`level_one.tscn`), resolution, renderer, input actions (`move_left`, `move_right`, `jump`), physics layer names, `Events` and `LevelTransition` autoloads |
 | `world.tscn`                      | Shared level template: the player, an empty tilemap, and the level-completed overlay |
 | `world.gd`                        | Sets a black background, shows the overlay, pauses on completion, and fades into **Next Level** when one is set |
 | `level_one.tscn`                  | Main scene. Inherits `world.tscn`, adds five gems, four spikes, and the first level's tiles. **Next Level** is `level_two.tscn` |
@@ -157,7 +164,7 @@ Layer names are set in `project.godot`:
 | `level_transition.tscn`           | Autoloaded full-screen fade (`fade_to_black` and `fade_from_black`, 0.5 s each). Process mode **Always**, canvas layer 10 |
 | `level_transition.gd`             | Plays those animations and waits until each one finishes |
 | `player.tscn`                     | Player scene: cat sprite animations, collision shape, hazard detection area, coyote-jump timer, smoothed camera |
-| `player.gd`                       | Player movement, jumping, double jump, wall jump, coyote time, respawning on hazards, and animation logic |
+| `player.gd`                       | Player movement, jumping, double jump, wall jump, coyote time, respawning on hazards, and animation logic. Reads the `move_left`, `move_right`, and `jump` actions |
 | `PlayerMovementData.gd`           | Resource script defining the tunable movement values       |
 | `DefaultPlayerMovementData.tres`  | Default movement preset (used by the player)               |
 | `FastPlayerMovementData.tres`     | Faster movement with a higher jump                         |
