@@ -1,11 +1,15 @@
 # Godot Platformer
 
 A small 2D pixel-art platformer built with Godot 4, made while learning
-from HeartBeast's Godot platformer tutorials. It has two levels that share
-one world template, and a fade when you finish the first and move to the second.
+from HeartBeast's Godot platformer tutorials. It opens on a start menu, then
+plays two levels that share one world template, with a fade between scenes.
 
 ## Features
 
+- **Start menu:** the game opens on `start_menu.tscn`, a centred menu with
+  **Start Game** and **Quit** buttons. **Start Game** has keyboard focus when
+  the menu opens. Pressing it loads `level_one.tscn` and fades it in from
+  black; **Quit** closes the game.
 - **Smooth movement:** the player accelerates and decelerates instead of
   starting and stopping instantly. Ground friction, air resistance, and air
   acceleration are tuned separately, so moving and stopping in mid-air can
@@ -47,15 +51,18 @@ one world template, and a fade when you finish the first and move to the second.
 - **Two levels from one template:** `world.tscn` is the shared level: the
   player, an empty tilemap, and the completion overlay, with `world.gd`
   attached. `level_one.tscn` and `level_two.tscn` inherit that scene and add
-  their own player start, painted tiles, spikes, and gems. Level one is the
-  main scene. Its **Next Level** export points at `level_two.tscn`. Level two
-  leaves **Next Level** empty, so finishing it keeps the overlay up and the
-  game paused. See [Levels](#levels).
-- **Fade between levels:** `LevelTransition` is an autoloaded `CanvasLayer`
+  their own player start, painted tiles, spikes, and gems. The start menu
+  loads level one. Its **Next Level** export points at `level_two.tscn`.
+  Level two leaves **Next Level** empty, so finishing it keeps the overlay up
+  and the game paused. See [Levels](#levels).
+- **Fade between scenes:** `LevelTransition` is an autoloaded `CanvasLayer`
   that stays in the tree across scene changes. It plays a 0.5 s fade to black
   and back. Its process mode is **Always**, so the fade still runs while the
   tree is paused. After the fade-out, `world.gd` unpauses, loads **Next Level**,
-  and fades back in.
+  and fades back in. The start menu uses only the fade-in when it loads level
+  one. The fade's `ColorRect` covers the whole screen on canvas layer 10, so
+  its **Mouse Filter** is set to **Ignore**. Otherwise it would swallow clicks
+  meant for the menu buttons, even while fully transparent.
 - **Signal bus:** `Events.gd` is an autoload that holds game-wide signals
   (currently just `level_completed`), so scenes can talk to each other without
   holding direct references.
@@ -74,20 +81,32 @@ one world template, and a fade when you finish the first and move to the second.
 
 ## Controls
 
+### In game
+
 | Action      | Key                                    |
 | ----------- | -------------------------------------- |
-| Move left   | A                                      |
-| Move right  | D                                      |
+| Move left   | A or Left arrow                        |
+| Move right  | D or Right arrow                       |
 | Jump        | Space                                  |
 | Double jump | Jump again while in the air            |
 | Wall jump   | Jump while touching a wall in the air  |
 
 The player reads three custom input actions, `move_left`, `move_right`, and
-`jump`, defined under **Project → Project Settings → Input Map**. They are
-bound by physical key position, so on a non-QWERTY layout use the keys in the
-A and D positions. Arrow keys and Enter no longer control the player, and
-there are no gamepad bindings yet. To rebind a control, add or change events
-on those actions in the Input Map; `player.gd` doesn't need to change.
+`jump`, defined under **Project → Project Settings → Input Map**. The letter
+keys are bound by physical key position, so on a non-QWERTY layout use the
+keys in the A and D positions. Enter doesn't jump, and there are no gamepad
+bindings yet. To rebind a control, add or change events on those actions in
+the Input Map; `player.gd` doesn't need to change.
+
+### Start menu
+
+| Action               | Key                       |
+| -------------------- | ------------------------- |
+| Move between buttons | Up/Down arrows or W/S     |
+| Press button         | Enter or Space, or click  |
+
+The menu uses Godot's built-in `ui_*` actions, so it doesn't depend on the
+in-game bindings above.
 
 ## Tuning movement
 
@@ -148,20 +167,23 @@ Layer names are set in `project.godot`:
    (the standard build is enough; .NET is not required).
 2. Clone this repository.
 3. In the Godot Project Manager, click **Import** and select `project.godot`.
-4. Press **F5** to run the main scene (`level_one.tscn`). Collect every gem
-   to fade into `level_two.tscn`.
+4. Press **F5** to run the main scene (`start_menu.tscn`). Choose
+   **Start Game** to play `level_one.tscn`, then collect every gem to fade
+   into `level_two.tscn`.
 
 ## Project structure
 
 | File                              | Purpose                                                    |
 | --------------------------------- | ---------------------------------------------------------- |
-| `project.godot`                   | Project settings: main scene (`level_one.tscn`), resolution, renderer, input actions (`move_left`, `move_right`, `jump`), physics layer names, `Events` and `LevelTransition` autoloads |
+| `project.godot`                   | Project settings: main scene (`start_menu.tscn`), resolution, renderer, input actions (`move_left`, `move_right`, `jump`), physics layer names, `Events` and `LevelTransition` autoloads |
+| `start_menu.tscn`                 | Main scene: centred **Start Game** and **Quit** buttons |
+| `start_menu.gd`                   | Focuses **Start Game** on open, loads `level_one.tscn` with a fade-in, and quits the game from **Quit** |
 | `world.tscn`                      | Shared level template: the player, an empty tilemap, and the level-completed overlay |
 | `world.gd`                        | Sets a black background, shows the overlay, pauses on completion, and fades into **Next Level** when one is set |
-| `level_one.tscn`                  | Main scene. Inherits `world.tscn`, adds five gems, four spikes, and the first level's tiles. **Next Level** is `level_two.tscn` |
+| `level_one.tscn`                  | First level, loaded from the start menu. Inherits `world.tscn`, adds five gems, four spikes, and the first level's tiles. **Next Level** is `level_two.tscn` |
 | `level_two.tscn`                  | Second level. Inherits `world.tscn`, adds nine gems, eight spikes, and its own tiles. No **Next Level** |
 | `level_tile_map.tscn`             | `TileMap` scene: Kenney tileset (World-layer collision, `Autotile` terrain) with **Base** and **Slope** layers |
-| `level_transition.tscn`           | Autoloaded full-screen fade (`fade_to_black` and `fade_from_black`, 0.5 s each). Process mode **Always**, canvas layer 10 |
+| `level_transition.tscn`           | Autoloaded full-screen fade (`fade_to_black` and `fade_from_black`, 0.5 s each). Process mode **Always**, canvas layer 10, mouse filter **Ignore** so it never blocks clicks |
 | `level_transition.gd`             | Plays those animations and waits until each one finishes |
 | `player.tscn`                     | Player scene: cat sprite animations, collision shape, hazard detection area, coyote-jump timer, smoothed camera |
 | `player.gd`                       | Player movement, jumping, double jump, wall jump, coyote time, respawning on hazards, and animation logic. Reads the `move_left`, `move_right`, and `jump` actions |
